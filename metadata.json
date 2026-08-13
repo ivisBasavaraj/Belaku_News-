@@ -1,0 +1,6 @@
+{
+  "name": "Interactive E-Newspaper Platform",
+  "description": "AI-powered interactive digital e-newspaper with automatic column & article boundary detection, OCR text extraction, clickable hotspots, archive, search, and admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="100%" height="100%">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Kannada:wght@700;900&amp;family=Noto+Sans+Kannada:wght@700;900&amp;display=swap');
+      .title-kannada { font-family: 'Noto Serif Kannada', 'Tunga', 'Kedage', serif; font-weight: 900; fill: #DC2626; }
+      .text-banner-en { font-family: 'Arial Black', 'Impact', sans-serif; font-weight: 900; fill: #FFFFFF; letter-spacing: 1px; }
+      .text-banner-kn { font-family: 'Noto Sans Kannada', sans-serif; font-weight: 900; fill: #FFFFFF; }
+      .sub-text { font-family: 'Noto Sans Kannada', sans-serif; font-weight: 700; fill: #1E3A8A; font-size: 16px; }
+    </style>
+    <linearGradient id="sunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1200" height="220" fill="#FFFFFF"/>
+  <line x1="0" y1="2" x2="1200" y2="2" stroke="#0F172A" stroke-width="4"/>
+
+  <!-- Top Section: Kannada Main Title & Sun Logo -->
+  <g transform="translate(0, 10)">
+    <!-- Left Title "ರಾಯಚೂರು" -->
+    <text x="340" y="62" class="title-kannada" font-size="64" text-anchor="middle">ರಾಯಚೂರು</text>
+
+    <!-- Center Sun & Waves Logo -->
+    <g transform="translate(600, 50)">
+      <!-- Sun Rays -->
+      <path d="M 0 -40 L 0 -28 M 28 -28 L 19 -19 M 40 0 L 28 0 M 28 28 L 19 19 M -28 -28 L -19 -19 M -40 0 L -28 0 M -28 28 L -19 19" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+      <!-- Sun Disk -->
+      <circle cx="0" cy="-2" r="28" fill="url(#sunGrad)"/>
+      <!-- Ocean Waves Overlay -->
+      <path d="M -42 12 C -20 -8, 20 -8, 42 12 C 20 32, -20 32, -42 12 Z" fill="#1D4ED8"/>
+      <path d="M -45 22 C -20 2, 20 2, 45 22 C 20 42, -20 42, -45 22 Z" fill="#2563EB"/>
+    </g>
+
+    <!-- Right Title "ಬೆಳಕು" -->
+    <text x="860" y="62" class="title-kannada" font-size="64" text-anchor="middle">ಬೆಳಕು</text>
+  </g>
+
+  <!-- Middle Banner: Red & Blue Polygon Bar -->
+  <g transform="translate(0, 95)">
+    <!-- Red Banner Left -->
+    <polygon points="12,0 640,0 590,52 12,52" fill="#DC2626"/>
+    <text x="32" y="36" class="text-banner-en" font-size="28">RAICHURU BELAKU</text>
+
+    <!-- Blue Banner Right -->
+    <polygon points="625,0 1188,0 1188,52 580,52" fill="#1E3A8A"/>
+    <text x="890" y="36" class="text-banner-kn" font-size="26" text-anchor="middle">ಕನ್ನಡ ದಿನಪತ್ರಿಕೆ</text>
+  </g>
+
+  <!-- Bottom Sub-Bar: Editor, PRGI, Tagline -->
+  <g transform="translate(0, 185)">
+    <text x="25" y="0" class="sub-text" text-anchor="start">ಸಂಪಾದಕರು : ಮಲ್ಲಿಕಾರ್ಜುನ ಅತ್ತನೂರು</text>
+    <text x="600" y="0" class="sub-text" text-anchor="middle">PRGI NO:KNKAN/25/A3380</text>
+    <text x="1175" y="0" class="sub-text" text-anchor="end">ಇದು ಭರವಸೆಯ ಬೆಳಕು</text>
+  </g>
+
+  <!-- Bottom Accent Blue Line -->
+  <line x1="0" y1="216" x2="1200" y2="216" stroke="#2563EB" stroke-width="4"/>
+</svg>

@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@layer base {
+  * { color-scheme: light; }
+  body {
+    background-color: #ffffff;
+    color: #111111;
+    font-family: 'Georgia', 'Times New Roman', Times, serif;
+  }
+}
+
+.newspaper-shadow { box-shadow: 0 2px 8px rgba(0,0,0,0.10); }
