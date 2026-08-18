@@ -5,6 +5,7 @@ import { createServer as createViteServer } from 'vite';
 import { SEED_NEWSPAPER, SEED_ARTICLES, SEED_CATEGORIES, SEED_ADS, INITIAL_ANALYTICS } from './src/data/seedData';
 import { Newspaper, Article, Category, Advertisement, DashboardStats, AdminUser } from './src/types';
 import { analyzeNewspaperPageWithAI, generateArticleAISummary } from './server/geminiService';
+import { detectArticleBorders } from './server/borderDetector';
 
 const app = express();
 const PORT = 3000;
@@ -263,8 +264,16 @@ app.post('/api/admin/upload-newspaper', async (req: Request, res: Response) => {
         `Running OpenCV column & boundary detection on Page ${pageNum}...`
       );
 
-      // Call Gemini AI service to extract bounding boxes & OCR text
-      const detectedArticles = await analyzeNewspaperPageWithAI(pageImg, pageNum);
+      // Printed black rules are the source of truth for clickable article areas.
+      // Gemini is used only to enrich these regions with text and metadata.
+      const borderHotspots = await detectArticleBorders(pageImg);
+      broadcastProcessingStatus(
+        newId,
+        'detecting_layout',
+        Math.min(100, Math.floor(progress + 5)),
+        `Detected ${borderHotspots.length} article regions from black border rules on Page ${pageNum}.`
+      );
+      const detectedArticles = await analyzeNewspaperPageWithAI(pageImg, pageNum, borderHotspots);
 
       const createdArticleIds: string[] = [];
 

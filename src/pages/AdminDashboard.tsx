@@ -128,14 +128,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const canvas = document.createElement('canvas');
       canvas.width = viewport.width;
       canvas.height = viewport.height;
-      await page.render({ canvasContext: canvas.getContext('2d')!, viewport }).promise;
+      await page.render({
+        canvas,
+        canvasContext: canvas.getContext('2d')!,
+        viewport
+      }).promise;
       images.push(canvas.toDataURL('image/png'));
     }
     return images;
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+    const files = Array.from(e.target.files || []) as File[];
     if (!files.length) return;
     setSelectedFiles(files);
     setFilePageImages([]);

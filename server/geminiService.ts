@@ -41,11 +41,12 @@ export interface DetectedArticleBox {
  */
 export async function analyzeNewspaperPageWithAI(
   base64Image: string,
-  pageNumber: number
+  pageNumber: number,
+  borderHotspots: DetectedArticleBox['hotspot'][] = []
 ): Promise<DetectedArticleBox[]> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return generateFallbackArticlesForPage(pageNumber);
+    return generateFallbackArticlesForPage(pageNumber, borderHotspots);
   }
 
   try {
@@ -98,6 +99,9 @@ export async function analyzeNewspaperPageWithAI(
     };
 
     const trainingHint = PAGE_TRAINING_DATA[pageNumber] || '';
+    const detectedBorders = borderHotspots.length
+      ? `AUTHORITATIVE BORDER DETECTION RESULT: ${JSON.stringify(borderHotspots)}. Return exactly one item for every listed rectangle, in the same order. Copy each hotspot exactly; do not estimate or alter it.`
+      : '';
 
     const promptText = `
 You are an expert OCR and layout detection engine for "Raichuru Belaku" (ರಾಯಚೂರು ಬೆಳಕು), a Kannada daily newspaper.
@@ -114,6 +118,7 @@ COORDINATE RULES (strictly follow):
 - Column separator line is at x≈51%
 
 ${trainingHint}
+${detectedBorders}
 
 For EVERY article on this page output:
 1. headline - exact bold Kannada/English headline text as it appears
@@ -171,6 +176,12 @@ Return ONLY a valid JSON array. No markdown fences, no explanation.
     if (response.text) {
       const parsed = JSON.parse(response.text) as DetectedArticleBox[];
       if (Array.isArray(parsed) && parsed.length > 0) {
+        if (borderHotspots.length) {
+          return borderHotspots.map((hotspot, index) => ({
+            ...(parsed[index] || createBorderFallbackArticle(pageNumber, hotspot, index)),
+            hotspot
+          }));
+        }
         return parsed;
       }
     }
@@ -178,7 +189,7 @@ Return ONLY a valid JSON array. No markdown fences, no explanation.
     console.error('Gemini AI Newspaper Analysis Error:', err);
   }
 
-  return generateFallbackArticlesForPage(pageNumber);
+  return generateFallbackArticlesForPage(pageNumber, borderHotspots);
 }
 
 /**
@@ -257,7 +268,10 @@ Generate:
   };
 }
 
-function generateFallbackArticlesForPage(pageNumber: number): DetectedArticleBox[] {
+function generateFallbackArticlesForPage(pageNumber: number, borderHotspots: DetectedArticleBox['hotspot'][] = []): DetectedArticleBox[] {
+  if (borderHotspots.length) {
+    return borderHotspots.map((hotspot, index) => createBorderFallbackArticle(pageNumber, hotspot, index));
+  }
   return [
     {
       headline: `Uploaded Page ${pageNumber} - Lead Headline Story`,
@@ -287,4 +301,20 @@ function generateFallbackArticlesForPage(pageNumber: number): DetectedArticleBox
       tags: ['Governance', 'Public Notice', 'Official']
     }
   ];
+}
+
+function createBorderFallbackArticle(
+  pageNumber: number,
+  hotspot: DetectedArticleBox['hotspot'],
+  index: number
+): DetectedArticleBox {
+  return {
+    headline: `Detected article ${index + 1} on page ${pageNumber}`,
+    subheadline: 'Border-detected newspaper article',
+    category: 'Local News (à²¸à³à²¥à²³à³€à²¯ à²¸à³à²¦à³à²¦à²¿)',
+    hotspot,
+    ocrText: `Article ${index + 1} was mapped from the printed border on page ${pageNumber}. Add or regenerate OCR text from the editor when an OCR service is available.`,
+    summary: `Article region ${index + 1} detected from its printed black border on page ${pageNumber}.`,
+    tags: ['E-Paper', `Page${pageNumber}`, 'Border detected']
+  };
 }
