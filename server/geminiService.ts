@@ -72,7 +72,8 @@ Analyze this newspaper page image (Page ${pageNumber}) and detect ALL distinct a
 
 COORDINATE RULES (strictly follow):
 - x, y, width, height are percentages (0-100) of the FULL image (top-left = 0,0)
-- Each article box must tightly wrap: headline + subheadline + body text + any photo
+- An article box must contain a headline or a meaningful body-text block. A photograph, illustration, advertisement, or graphic is NEVER an article by itself, even when it is directly below or inside a story's printed border.
+- Include a photo in an article box only when it belongs to that same text article; never return a separate box for the photo.
 - Boxes must NOT overlap. Adjacent articles share a border line.
 - The newspaper has a 2-column layout. Left column: x≈1-50, Right column: x≈52-98
 - Header/masthead at top (~15% height on page 1, ~5% on other pages) is NOT an article
