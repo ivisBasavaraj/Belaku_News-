@@ -13,7 +13,9 @@ interface LineBand {
   center: number;
 }
 
-const BLACK_PIXEL_LIMIT = 105;
+// PDF rendering anti-aliases thin black rules to dark grey.  A stricter value
+// misses those rules; text is filtered by line length rather than shade alone.
+const BLACK_PIXEL_LIMIT = 155;
 
 function groupBands(values: number[]): LineBand[] {
   if (!values.length) return [];
@@ -34,16 +36,18 @@ function groupBands(values: number[]): LineBand[] {
   return bands;
 }
 
-function longestDarkRun(
+function lineStrength(
   pixels: Uint8ClampedArray,
   width: number,
   start: number,
   end: number,
   fixed: number,
   horizontal: boolean
-): number {
-  let longest = 0;
-  let current = 0;
+): { coverage: number; longestRun: number } {
+  let darkPixels = 0;
+  let longestRun = 0;
+  let currentRun = 0;
+  let gap = 0;
   for (let value = start; value < end; value++) {
     const x = horizontal ? value : fixed;
     const y = horizontal ? fixed : value;
@@ -52,10 +56,21 @@ function longestDarkRun(
       pixels[offset] < BLACK_PIXEL_LIMIT &&
       pixels[offset + 1] < BLACK_PIXEL_LIMIT &&
       pixels[offset + 2] < BLACK_PIXEL_LIMIT;
-    current = isDark ? current + 1 : 0;
-    longest = Math.max(longest, current);
+    if (isDark) {
+      darkPixels += 1;
+      currentRun += gap + 1;
+      gap = 0;
+      longestRun = Math.max(longestRun, currentRun);
+    } else if (currentRun && gap < 3) {
+      // Join tiny anti-aliased gaps in a printed rule, but never bridge words
+      // in a paragraph.
+      gap += 1;
+    } else {
+      currentRun = 0;
+      gap = 0;
+    }
   }
-  return longest;
+  return { coverage: darkPixels / Math.max(1, end - start), longestRun };
 }
 
 function uniqueSorted(values: number[], minimumGap: number): number[] {
@@ -65,10 +80,18 @@ function uniqueSorted(values: number[], minimumGap: number): number[] {
   }, []);
 }
 
+function isThinPrintedRule(band: LineBand, pageHeight: number): boolean {
+  // The ±2px sampling used to preserve anti-aliased 1–2px rules expands their
+  // detected band to roughly 5–7px.  Image frames are materially thicker and
+  // must not split a surrounding article into fake regions.
+  const sampledThickness = band.end - band.start + 1;
+  return sampledThickness <= Math.max(8, Math.round(pageHeight * 0.006));
+}
+
 /**
- * Finds article rectangles from printed rules. Text is deliberately ignored:
- * a rule must be a long uninterrupted black run, which prevents paragraphs and
- * photos from being treated as boundaries.
+ * Finds article rectangles from the black border/rule lines printed on a page.
+ * It tolerates anti-aliasing and tiny gaps, while requiring enough ink across a
+ * line to reject normal text rows and photo detail.
  */
 export async function detectArticleBorders(base64Image: string): Promise<ArticleHotspot[]> {
   if (!base64Image.startsWith('data:image/')) return [];
@@ -83,11 +106,12 @@ export async function detectArticleBorders(base64Image: string): Promise<Article
   context.drawImage(image, 0, 0);
   const pixels = context.getImageData(0, 0, width, height).data;
 
-  // Detect full-height/near-full-height dividers. Page margins are boundaries
-  // even when the printed outer rule is absent.
+  // Detect column dividers. A vertical rule can be interrupted by horizontal
+  // rules, so use both ink coverage and its longest continuous section.
   const verticalCandidates: number[] = [];
   for (let x = Math.round(width * 0.04); x < width * 0.96; x++) {
-    if (longestDarkRun(pixels, width, 0, height, x, false) >= height * 0.32) {
+    const strength = lineStrength(pixels, width, 0, height, x, false);
+    if (strength.coverage >= 0.28 && strength.longestRun >= height * 0.18) {
       verticalCandidates.push(x);
     }
   }
@@ -106,13 +130,24 @@ export async function detectArticleBorders(base64Image: string): Promise<Article
     const columnWidth = right - left;
     if (columnWidth < width * 0.12) continue;
 
-    // A horizontal rule must cross most of this column. Sampling one row at a
-    // time also catches one- or two-pixel rules in a high-resolution PDF render.
+    // A horizontal border must cross most of its own column. Check a 5px band:
+    // thin lines otherwise land between pixel rows after a PDF is rendered.
     const rows: number[] = [];
     for (let y = 0; y < height; y++) {
-      if (longestDarkRun(pixels, width, left, right, y, true) >= columnWidth * 0.68) rows.push(y);
+      let strongest = { coverage: 0, longestRun: 0 };
+      for (let offset = -2; offset <= 2; offset++) {
+        const sampleY = y + offset;
+        if (sampleY < 0 || sampleY >= height) continue;
+        const strength = lineStrength(pixels, width, left, right, sampleY, true);
+        if (strength.longestRun > strongest.longestRun) strongest = strength;
+      }
+      if (strongest.coverage >= 0.48 && strongest.longestRun >= columnWidth * 0.58) rows.push(y);
     }
-    const horizontalRules = groupBands(rows).map((band) => band.center);
+    // Ignore thick black image/photo frames. Only thin printed separator rules
+    // may be used as an article boundary.
+    const horizontalRules = groupBands(rows)
+      .filter((band) => isThinPrintedRule(band, height))
+      .map((band) => band.center);
     const boundaries = uniqueSorted([0, ...horizontalRules, height], height * 0.025);
 
     for (let i = 0; i < boundaries.length - 1; i++) {

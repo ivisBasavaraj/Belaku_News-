@@ -61,44 +61,6 @@ export async function analyzeNewspaperPageWithAI(
       }
     };
 
-    // Real layout data extracted from 01-08-2026RaichurBelaku.pdf (978x1573 pts per page)
-    // PDF y-coordinates are bottom-up; converted to top-down % for image coordinates
-    const PAGE_TRAINING_DATA: Record<number, string> = {
-      1: `PAGE 1 REAL ARTICLE BOUNDARIES (from actual PDF text extraction):
-- Article 1 (top-left, main story): headline at y≈21% from top, spans left half. Hotspot: {x:1, y:18, width:50, height:22}
-- Article 2 (top-right, main story): headline at y≈22% from top, spans right half. Hotspot: {x:52, y:18, width:46, height:22}
-- Article 3 (mid-left, NEET result): headline at y≈45% from top, left half. Hotspot: {x:1, y:43, width:50, height:14}
-- Article 4 (mid-right, Teacher exam): headline at y≈45% from top, right half. Hotspot: {x:52, y:43, width:46, height:14}
-- Article 5 (lower-left, Aug 9 exam): headline at y≈72% from top, left half. Hotspot: {x:1, y:70, width:50, height:12}
-- Article 6 (lower-right, Heera awareness): headline at y≈72% from top, right half. Hotspot: {x:52, y:70, width:46, height:12}
-- Article 7 (bottom-left, Hostel meeting): headline at y≈84% from top, left half. Hotspot: {x:1, y:82, width:50, height:14}
-- Article 8 (bottom-right, Farewell): headline at y≈84% from top, right half. Hotspot: {x:52, y:82, width:46, height:14}`,
-      2: `PAGE 2 REAL ARTICLE BOUNDARIES:
-- Article 1 (top-left, fake pistol arrest): headline at y≈7% from top, left half. Hotspot: {x:1, y:5, width:50, height:18}
-- Article 2 (top-right, 371J reservation): headline at y≈7% from top, right half. Hotspot: {x:52, y:5, width:46, height:18}
-- Article 3 (mid-left, wine shop murder): headline at y≈59% from top, left half. Hotspot: {x:1, y:57, width:50, height:16}
-- Article 4 (mid-right, life imprisonment): headline at y≈29% from top, right half. Hotspot: {x:52, y:27, width:46, height:16}
-- Article 5 (lower-left, bike accident): headline at y≈76% from top, left half. Hotspot: {x:1, y:74, width:50, height:14}
-- Article 6 (lower-right, domestic violence): headline at y≈8% from top, right half. Hotspot: {x:52, y:86, width:46, height:12}`,
-      3: `PAGE 3 REAL ARTICLE BOUNDARIES:
-- Article 1 (top-left, Vande Bharat train): headline at y≈62% from top, left half. Hotspot: {x:1, y:60, width:50, height:14}
-- Article 2 (top-right, Kalyana Karnataka struggle): headline at y≈58% from top, right half. Hotspot: {x:52, y:56, width:46, height:16}
-- Article 3 (mid-left, Guru Purnima): headline at y≈33% from top, left half. Hotspot: {x:1, y:31, width:50, height:14}
-- Article 4 (mid-right, 371J training camp): headline at y≈60% from top, right half. Hotspot: {x:52, y:8, width:46, height:16}
-- Article 5 (lower-left, CCTV temples): headline at y≈9% from top, left half. Hotspot: {x:1, y:7, width:50, height:16}
-- Article 6 (lower-right, crop damage): headline at y≈8% from top, right half. Hotspot: {x:52, y:76, width:46, height:14}
-- Article 7 (BK Hariprasad birthday): headline at y≈82% from top, left half. Hotspot: {x:1, y:80, width:50, height:12}`,
-      4: `PAGE 4 REAL ARTICLE BOUNDARIES:
-- Article 1 (top-left, Anganwadi jobs): headline at y≈85% from top, left half. Hotspot: {x:1, y:83, width:50, height:13}
-- Article 2 (top-right, drought relief 50k): headline at y≈64% from top, right half. Hotspot: {x:52, y:62, width:46, height:16}
-- Article 3 (mid-left, Hutti gold mine): headline at y≈52% from top, right half. Hotspot: {x:52, y:50, width:46, height:14}
-- Article 4 (mid-right, Basavashree cooperative): headline at y≈7% from top, right half. Hotspot: {x:52, y:5, width:46, height:18}
-- Article 5 (lower-left, Teacher exam free coaching): headline at y≈52% from top, left half. Hotspot: {x:1, y:50, width:50, height:14}
-- Article 6 (lower-right, Hostel officials meeting): headline at y≈74% from top, left half. Hotspot: {x:1, y:72, width:50, height:13}
-- Article 7 (Farewell ceremony): headline at y≈32% from top, left half. Hotspot: {x:1, y:30, width:50, height:14}`
-    };
-
-    const trainingHint = PAGE_TRAINING_DATA[pageNumber] || '';
     const detectedBorders = borderHotspots.length
       ? `AUTHORITATIVE BORDER DETECTION RESULT: ${JSON.stringify(borderHotspots)}. Return exactly one item for every listed rectangle, in the same order. Copy each hotspot exactly; do not estimate or alter it.`
       : '';
@@ -117,7 +79,6 @@ COORDINATE RULES (strictly follow):
 - Thin horizontal rule lines separate articles vertically — use these as article boundaries
 - Column separator line is at x≈51%
 
-${trainingHint}
 ${detectedBorders}
 
 For EVERY article on this page output:

@@ -261,17 +261,17 @@ app.post('/api/admin/upload-newspaper', async (req: Request, res: Response) => {
         newId,
         'detecting_layout',
         Math.min(100, Math.floor(progress)),
-        `Running OpenCV column & boundary detection on Page ${pageNum}...`
+        `Detecting black article borders on Page ${pageNum}...`
       );
 
-      // Printed black rules are the source of truth for clickable article areas.
-      // Gemini is used only to enrich these regions with text and metadata.
+      // Printed black borders are the source of truth for clickable areas.
+      // Metadata/OCR never changes the detected rectangle coordinates.
       const borderHotspots = await detectArticleBorders(pageImg);
       broadcastProcessingStatus(
         newId,
         'detecting_layout',
         Math.min(100, Math.floor(progress + 5)),
-        `Detected ${borderHotspots.length} article regions from black border rules on Page ${pageNum}.`
+        `Detected ${borderHotspots.length} article regions from black border lines on Page ${pageNum}.`
       );
       const detectedArticles = await analyzeNewspaperPageWithAI(pageImg, pageNum, borderHotspots);
 

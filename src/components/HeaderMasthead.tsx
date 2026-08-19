@@ -9,13 +9,13 @@ export const HeaderMasthead: React.FC<HeaderMastheadProps> = ({ className = '', 
   return (
     <div
       onClick={onClick}
-      className={`w-full select-none ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`w-full overflow-hidden select-none ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
       <img
         src="/header_image.png"
         alt="Raichuru Belaku Newspaper Header Masthead"
-        className="w-full block"
-        style={{ display: 'block', width: '100%', maxHeight: '180px', objectFit: 'contain', objectPosition: 'center' }}
+        className="block"
+        style={{ display: 'block', width: '110%', maxWidth: 'none', marginLeft: '-5%', maxHeight: '180px', objectFit: 'contain', objectPosition: 'center' }}
       />
     </div>
   );

@@ -1,0 +1,8 @@
+# A true article detector needs annotated newspaper pages; a PDF alone is not
+# training data. Export boxes from the editor or Label Studio in YOLO format:
+# class_id x_center y_center width height (all normalized 0-1).
+path: datasets/newspaper-layout
+train: images/train
+val: images/val
+names:
+  0: article
